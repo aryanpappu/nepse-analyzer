@@ -91,6 +91,7 @@ final class FundNavService
             }
 
             [$navCreated, $navUpdated] = $this->persist($fund, $series);
+            $this->markUntradedFund($fund);
             $created += $navCreated;
             $updated += $navUpdated;
 
@@ -170,6 +171,43 @@ final class FundNavService
         }
 
         return [$created, $updated];
+    }
+
+    /**
+     * Point `stocks.last_price` at the latest NAV for a fund that never trades
+     * on the exchange.
+     *
+     * Open-ended funds bought by SIP (NFCF, NIBLSF, NICADF here) have no rows in
+     * `stock_prices`, so the daily price crawl never refreshes their spot price
+     * and the live valuation kept marking them at whatever it was months ago.
+     * For those funds the NAV *is* the price a unit is redeemed at. A fund with
+     * any exchange history is left alone: there the market close is the price,
+     * and a NAV would hide the premium or discount it trades at.
+     */
+    public function markUntradedFund(Stock $fund): bool
+    {
+        if (StockPrice::where('stock_id', $fund->id)->exists()) {
+            return false;
+        }
+
+        $latest = $this->latestNav($fund);
+
+        if ($latest === null || (float) $latest->nav <= 0) {
+            return false;
+        }
+
+        $navDate = Carbon::parse($latest->nav_date)->startOfDay();
+
+        if ($fund->last_traded_on !== null && Carbon::parse($fund->last_traded_on)->startOfDay()->gt($navDate)) {
+            return false;
+        }
+
+        $fund->update([
+            'last_price' => $latest->nav,
+            'last_traded_on' => $navDate->toDateString(),
+        ]);
+
+        return true;
     }
 
     /**
