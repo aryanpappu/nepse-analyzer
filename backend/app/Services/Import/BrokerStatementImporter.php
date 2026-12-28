@@ -6,6 +6,7 @@ namespace App\Services\Import;
 
 use App\Models\CashTransaction;
 use App\Models\Portfolio;
+use App\Models\PortfolioTransaction;
 use App\Models\Stock;
 use App\Services\Portfolio\CashLedger;
 use App\Services\Portfolio\HoldingCalculator;
@@ -346,7 +347,7 @@ final class BrokerStatementImporter
                 'quantity' => $parcel['quantity'],
                 'price' => 0,
                 'transacted_on' => Carbon::parse($parcel['transacted_on'])->subDay()->toDateString(),
-                'notes' => 'Held before this statement — cost not recorded. Set the channel and cost to include it in gains.',
+                'notes' => PortfolioTransaction::NOTE_HELD_BEFORE.' — cost not recorded. Set the channel and cost to include it in gains.',
             ]);
 
             $recorded++;

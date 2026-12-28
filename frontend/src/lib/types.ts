@@ -1483,3 +1483,68 @@ export interface CapitalBasisTotals {
   capital_unexplained_cost: number | null
   capital_unexplained_note: string | null
 }
+
+export type DividendStatus = 'earned' | 'upcoming' | 'announced' | 'unconfirmed' | 'not_held'
+
+export interface DividendEvent {
+  id: number
+  symbol: string
+  /** The year the company made the profit, e.g. "2082/2083". */
+  fiscal_period: string
+  cash_percent: number | null
+  bonus_percent: number | null
+  announced_on: string | null
+  book_close_on: string | null
+  bonus_listing_on: string | null
+  /** BS year the book close falls in, which is the year it counts as income. */
+  income_year: string | null
+  status: DividendStatus
+  units: number
+  /** Set only on `unconfirmed` rows. */
+  possible_units: number | null
+  possible_net_cash: number | null
+  units_set_by_hand: boolean
+  can_set_units: boolean
+  gross_cash: number
+  tax: number
+  net_cash: number
+  bonus_units: number
+}
+
+export interface DividendYearMeta {
+  key: string
+  label: string
+  start: string
+  end: string
+}
+
+export interface DividendYear extends DividendYearMeta {
+  earned_count: number
+  gross_cash: number
+  tax: number
+  net_cash: number
+  bonus_units: number
+  expected_count: number
+  expected_net_cash: number
+  unconfirmed_count: number
+  unconfirmed_net_cash: number
+}
+
+export interface DividendHolding {
+  symbol: string
+  name: string
+  units: number
+  par_value: number
+  checked_at: string | null
+  history: DividendEvent[]
+}
+
+export interface DividendReport {
+  as_of: string
+  tax_percent: number
+  current_year: DividendYearMeta
+  previous_year: DividendYearMeta
+  years: DividendYear[]
+  events: DividendEvent[]
+  holdings: DividendHolding[]
+}

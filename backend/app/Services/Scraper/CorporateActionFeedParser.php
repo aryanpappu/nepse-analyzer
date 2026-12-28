@@ -48,6 +48,8 @@ final class CorporateActionFeedParser
 {
     public const FEED_PROPOSED_DIVIDEND = 'proposed-dividend';
 
+    public const FEED_COMPANY_DIVIDEND = 'company-dividend';
+
     public const FEED_AGM_LIST = 'agm-list';
 
     public const FEED_EXISTING_ISSUES = 'existing-issues';
@@ -104,6 +106,53 @@ final class CorporateActionFeedParser
         }
 
         return ['rows' => $rows, 'publishedOn' => $publishedOn];
+    }
+
+    /**
+     * One company's whole dividend history.
+     *
+     * Same columns as the proposals feed but with no symbol or row id, because
+     * the request already named the company. The fiscal year is the identity; a
+     * second payout in one year is numbered oldest first, so its key does not
+     * move when a newer row is added above it.
+     *
+     * @return list<CorporateActionRow> Newest first, as published.
+     *
+     * @throws ScrapeException
+     */
+    public function parseCompanyDividends(string $json, string $symbol): array
+    {
+        $rows = [];
+        $seen = [];
+
+        foreach (array_reverse($this->records($json, self::FEED_COMPANY_DIVIDEND)) as $record) {
+            $period = $this->text($record['year'] ?? null);
+
+            if ($period === null) {
+                continue;
+            }
+
+            $seen[$period] = ($seen[$period] ?? 0) + 1;
+
+            $rows[] = new CorporateActionRow(
+                symbol: $symbol,
+                type: CorporateActionType::DIVIDEND,
+                externalKey: $seen[$period] === 1 ? $period : $period.'#'.$seen[$period],
+                feed: self::FEED_COMPANY_DIVIDEND,
+                bookCloseOn: $this->date($record['bookclose_date'] ?? null),
+                listingOn: $this->date($record['bonus_listing_date'] ?? null),
+                announcedOn: $this->date($record['announcement_date'] ?? null),
+                distributionOn: $this->date($record['distribution_date'] ?? null),
+                cashDividendPercent: $this->number($record['cash_dividend'] ?? null),
+                bonusPercent: $this->number($record['bonus_share'] ?? null),
+                totalDividendPercent: $this->number($record['total_dividend'] ?? null),
+                fiscalPeriod: $period,
+                title: $this->payoutTitle($record),
+                raw: $this->raw($record),
+            );
+        }
+
+        return array_reverse($rows);
     }
 
     /**

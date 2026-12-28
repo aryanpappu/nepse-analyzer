@@ -563,6 +563,8 @@ POST   /api/portfolios/{id}/cash-placements/{p}/withdraw
 GET    /api/portfolios/{id}/attribution        why the portfolio trails: per-holding
                                                contributions, per-sector vs sub-index
 GET    /api/portfolios/{id}/capital-gains      estimated CGT (?investor_class, ?basis)
+GET    /api/portfolios/{id}/dividends          income by fiscal year, history per holding
+PUT    /api/portfolios/{id}/dividends/{dividend}/units   units held on a past book close (DELETE resets)
 GET    /api/portfolios/{id}/cash-imports       broker statement import wizard
 POST   /api/portfolios/{id}/cash-imports
 PATCH  /api/portfolios/{id}/cash-imports/{i}/rows

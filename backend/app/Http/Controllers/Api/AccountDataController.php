@@ -20,6 +20,7 @@ class AccountDataController extends Controller
         'portfolio_holdings', 'portfolio_transactions', 'cash_transactions',
         'cash_placements', 'portfolio_analyses', 'buy_recommendation_runs',
         'portfolio_imports', 'cash_statement_imports', 'cash_statement_entries',
+        'dividend_unit_overrides',
     ];
 
     public function export(Request $request): JsonResponse

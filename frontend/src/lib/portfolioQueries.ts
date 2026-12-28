@@ -23,6 +23,7 @@ export function invalidatePortfolioMoney(client: QueryClient, portfolioId: numbe
     ['cash-placements', portfolioId],
     ['performance', portfolioId],
     ['benchmark', portfolioId],
+    ['dividends', portfolioId],
     // Position advice sizes "add" suggestions from investable cash.
     ['portfolio-actions', portfolioId],
     /*

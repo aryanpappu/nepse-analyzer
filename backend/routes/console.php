@@ -10,6 +10,7 @@ use App\Jobs\QueueStockAnalysisJob;
 use App\Jobs\RecordWorkerHeartbeatJob;
 use App\Jobs\ScrapeCorporateActionsJob;
 use App\Jobs\ScrapeDailyPricesJob;
+use App\Jobs\ScrapeDividendHistoryJob;
 use App\Jobs\ScrapeFundamentalsJob;
 use App\Jobs\ScrapeLivePricesJob;
 use App\Models\Portfolio;
@@ -140,6 +141,14 @@ Schedule::job(new ScrapeCorporateActionsJob)
     ->dailyAt('19:00')
     ->timezone((string) config('nepse.timezone'))
     ->name('nepse-scrape-corporate-actions')
+    ->withoutOverlapping(60)
+    ->onOneServer();
+
+// Full dividend history of every scrip somebody holds or has held.
+Schedule::job(new ScrapeDividendHistoryJob)
+    ->dailyAt('19:15')
+    ->timezone((string) config('nepse.timezone'))
+    ->name('nepse-scrape-dividend-history')
     ->withoutOverlapping(60)
     ->onOneServer();
 

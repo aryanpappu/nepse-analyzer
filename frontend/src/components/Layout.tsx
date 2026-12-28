@@ -34,6 +34,7 @@ const NAV_GROUPS: { label: string; items: { to: string; label: string; end?: boo
     items: [
       { to: '/portfolio', label: 'Portfolio' },
       { to: '/performance', label: 'Performance' },
+      { to: '/dividends', label: 'Dividends' },
       { to: '/attribution', label: 'Attribution' },
       { to: '/channels', label: 'IPO / Traded' },
       { to: '/capital-gains', label: 'Tax' },

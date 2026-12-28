@@ -651,6 +651,16 @@ return [
     ],
 
     /*
+    | Dividends are declared as a percent of par value, not of price, and tax
+    | is withheld on cash and bonus together.
+    */
+    'dividends' => [
+        'tax_percent' => (float) env('NEPSE_DIVIDEND_TAX_PERCENT', 5),
+        'par_value' => (float) env('NEPSE_PAR_VALUE', 100),
+        'fund_par_value' => (float) env('NEPSE_FUND_PAR_VALUE', 10),
+    ],
+
+    /*
     | Asserts a real BS quarter end, promoting a derived date from
     | `approximate` to `exact`, e.g. ['2082:3' => '2026-04-13']. Q1-Q3 end on
     | BS month boundaries that no formula gives; the dater interpolates between

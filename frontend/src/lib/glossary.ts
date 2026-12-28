@@ -30,7 +30,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   // ---------------------------------------------------------------- Nepal
   'book-close': {
     title: 'Book close',
-    body: 'The cut-off date for a dividend, bonus or rights issue. Own the share on that date and it is yours; buy a day later and you get nothing, even if the payout arrives months afterwards.',
+    body: 'The cut-off date for a dividend, bonus or rights issue. Buy the share before that date and it is yours; buy on the day or later and you get nothing, even though the payout itself arrives months afterwards.',
   },
   kitta: {
     title: 'Kitta',

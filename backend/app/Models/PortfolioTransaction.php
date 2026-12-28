@@ -14,6 +14,12 @@ class PortfolioTransaction extends Model
 {
     use HasFactory;
 
+    /** A MeroShare position, booked as one buy on the date its WACC last changed. */
+    public const NOTE_MEROSHARE_LUMP = 'Imported from MeroShare (WACC rate).';
+
+    /** A parcel a broker statement sells but never bought, dated the day before the sale. */
+    public const NOTE_HELD_BEFORE = 'Held before this statement';
+
     protected $fillable = [
         'acquisition_channel',
         'channel_confirmed_at',
@@ -70,6 +76,20 @@ class PortfolioTransaction extends Model
     public function scopeAcquisitions(Builder $query): Builder
     {
         return $query->where('type', '!=', TransactionType::Sell->value);
+    }
+
+    /**
+     * Whether the shares may have been held before this row's own date.
+     *
+     * Both importers know a position exists but not when it was acquired, so
+     * the date they store is the latest it could have been.
+     */
+    public function mayPredateItsDate(): bool
+    {
+        $notes = (string) $this->notes;
+
+        return str_starts_with($notes, self::NOTE_MEROSHARE_LUMP)
+            || str_starts_with($notes, self::NOTE_HELD_BEFORE);
     }
 
     public function fees(): float

@@ -14,6 +14,7 @@ import { Calendar } from './pages/Calendar'
 import { CapitalGains } from './pages/CapitalGains'
 import { Channels } from './pages/Channels'
 import { Compare } from './pages/Compare'
+import { Dividends } from './pages/Dividends'
 import { PortfolioPage } from './pages/Portfolio'
 import { Performance } from './pages/Performance'
 import { ImportWizard } from './pages/ImportWizard'
@@ -128,6 +129,7 @@ export function App() {
 
         <Route path="channels" element={<RequireAuth><Channels /></RequireAuth>} />
         <Route path="capital-gains" element={<RequireAuth><CapitalGains /></RequireAuth>} />
+        <Route path="dividends" element={<RequireAuth><Dividends /></RequireAuth>} />
         <Route path="attribution" element={<RequireAuth><Attribution /></RequireAuth>} />
         <Route path="calendar" element={<Calendar />} />
         <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />

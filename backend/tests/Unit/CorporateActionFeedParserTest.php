@@ -52,6 +52,33 @@ final class CorporateActionFeedParserTest extends TestCase
         $this->fail("No parsed row for {$symbol}.");
     }
 
+    #[Test]
+    public function it_reads_one_companys_whole_dividend_history(): void
+    {
+        $rows = $this->parser()->parseCompanyDividends($this->fixture('company-dividend-nabil'), 'NABIL');
+
+        $this->assertCount(16, $rows);
+        $this->assertSame('2082/2083', $rows[0]->externalKey);
+        $this->assertSame('2026-09-30', $rows[0]->bookCloseOn?->toDateString());
+        $this->assertSame(10.8, $rows[0]->cashDividendPercent);
+        $this->assertSame(5.0, $rows[0]->bonusPercent);
+        // Blank is "not published", which is not the same as a zero bonus.
+        $this->assertNull($rows[2]->bonusPercent);
+    }
+
+    #[Test]
+    public function a_second_payout_in_one_year_keeps_the_first_ones_key(): void
+    {
+        $json = (string) json_encode(['data' => [
+            ['year' => '2081/2082', 'cash_dividend' => '3', 'bookclose_date' => '2026-01-01'],
+            ['year' => '2081/2082', 'cash_dividend' => '5', 'bookclose_date' => '2025-06-01'],
+        ]]);
+
+        $rows = $this->parser()->parseCompanyDividends($json, 'TEST');
+
+        $this->assertSame(['2081/2082#2', '2081/2082'], array_column($rows, 'externalKey'));
+    }
+
     // ------------------------------------------------------------------
     // Proposed dividends — the feed that carries the book closes
     // ------------------------------------------------------------------

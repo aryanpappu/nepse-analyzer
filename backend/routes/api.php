@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\CashPlacementController;
 use App\Http\Controllers\Api\CashStatementImportController;
 use App\Http\Controllers\Api\ComparisonController;
 use App\Http\Controllers\Api\CorporateActionController;
+use App\Http\Controllers\Api\DividendController;
 use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\HoldingController;
 use App\Http\Controllers\Api\MarketController;
@@ -232,6 +233,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function (): void {
             // Estimated CGT on realised disposals; the 365-day boundary is worth
             // a third of the bill, so the day count is reported per disposal.
             Route::get('/capital-gains', [PerformanceController::class, 'capitalGains']);
+
+            // What each holding declared and what it paid this portfolio.
+            Route::get('/dividends', [DividendController::class, 'index']);
+            Route::put('/dividends/{dividend}/units', [DividendController::class, 'setUnits']);
+            Route::delete('/dividends/{dividend}/units', [DividendController::class, 'clearUnits']);
 
             /*
              * IPO or traded. `type` cannot answer it — `buy` covers an allotment

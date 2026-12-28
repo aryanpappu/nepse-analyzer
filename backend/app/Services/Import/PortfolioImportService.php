@@ -7,6 +7,7 @@ namespace App\Services\Import;
 use App\Enums\TransactionType;
 use App\Models\Portfolio;
 use App\Models\PortfolioImport;
+use App\Models\PortfolioTransaction;
 use App\Models\Stock;
 use App\Services\Portfolio\HoldingCalculator;
 use App\Services\Scraper\InstrumentClassifier;
@@ -422,7 +423,7 @@ final class PortfolioImportService
                     'commission' => 0,
                     'other_fees' => 0,
                     'transacted_on' => $this->purchaseDate($row),
-                    'notes' => 'Imported from MeroShare (WACC rate).',
+                    'notes' => PortfolioTransaction::NOTE_MEROSHARE_LUMP,
                 ]);
 
                 $imported++;
